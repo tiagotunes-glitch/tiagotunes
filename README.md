@@ -1,45 +1,26 @@
-# Minhas Finanças
+# Calculadora CBS/IBS — cliente da API piloto da Receita
 
-Aplicativo web para controle financeiro de pessoa física: lançamentos de
-receitas e despesas, categorização, resumo mensal e gráficos.
+Interface web para o endpoint `POST /calculadora/regime-geral` da Calculadora de Consumo
+(piloto CBS/IBS, `piloto-cbs.tributos.gov.br`). Cliente **não oficial**; o resultado é simulação.
 
-## Funcionalidades
+- API pública, sem autenticação. Contrato (OpenAPI): `…/servico/calculadora-consumo/api/api-docs`
+- A API **não envia CORS**, por isso o app usa o proxy `/rfb-api/*` (Vite em dev; `server.mjs` em produção).
 
-- Cadastro de lançamentos (receita/despesa) com descrição, valor, data e categoria
-- Painel com totais do mês (receitas, despesas, saldo do mês e saldo acumulado)
-- Gráfico de despesas por categoria e de receitas x despesas dos últimos 6 meses
-- Navegação entre meses
-- Lista de lançamentos com busca e filtros por tipo/categoria, edição e exclusão
-- Gerenciamento de categorias (padrão + personalizadas)
-- Exportação de backup em JSON e de lançamentos em CSV, e importação de backup
-- Dados salvos localmente no navegador (`localStorage`) — não há backend nem envio de dados a servidores
-
-## Rodando localmente
+## Uso
 
 ```bash
 npm install
-npm run dev
+npm run dev            # desenvolvimento, http://localhost:5173
+npm run build && npm start   # produção, http://localhost:8080 (PORT para mudar)
 ```
 
-Acesse `http://localhost:5173`.
+## Funcionalidades
+UF/município (IBGE), data do fato gerador, múltiplos itens (NCM ou NBS), CST/cClassTrib
+carregados da API para a data informada, Imposto Seletivo opcional, totais, memória de cálculo,
+JSON bruto, CSV e aviso quando a API sinaliza dados simulados (`x-warning-dados-simulados`).
 
-## Build de produção
-
-```bash
-npm run build
-npm run preview
-```
-
-## Stack
-
-- React + TypeScript + Vite
-- Tailwind CSS
-- Zustand (estado + persistência em `localStorage`)
-- Recharts (gráficos)
-
-## Observação sobre os dados
-
-Todos os dados ficam salvos apenas no navegador utilizado (chave
-`financas-pf` no `localStorage`). Limpar o cache do navegador ou trocar de
-dispositivo apaga o histórico local — use a aba **Dados** para exportar
-backups periodicamente.
+## Pontos de atenção
+- Fato gerador a partir de 01/01/2027: a API exige alíquotas nominais informadas pelo usuário (o app não preenche valores).
+- NCM/NBS sujeitos ao Imposto Seletivo exigem o grupo do IS (a API retorna 422 se faltar).
+- As alíquotas retornadas variam por data e são dados do piloto; confira na LC 214/2025 e atos oficiais antes de qualquer uso fiscal.
+- Se o servidor ficar atrás de proxy de saída, use `NODE_USE_ENV_PROXY=1` com `npm start`.
